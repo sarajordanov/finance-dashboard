@@ -24,6 +24,41 @@ function loadData() {
   budgets = JSON.parse(localStorage.getItem("budgets")) || {};
 }
 
+// ===== FORM =====
+const form = document.getElementById("expense-form");
+const categorySelect = document.getElementById("category");
+
+// Fill the dropdown with categories
+CATEGORIES.forEach(cat => {
+  const option = document.createElement("option");
+  option.value = cat;
+  option.textContent = cat;
+  categorySelect.appendChild(option);
+});
+
+// Default the date to today
+document.getElementById("date").value = new Date().toISOString().slice(0, 10);
+
+// Runs when the form is submitted
+form.addEventListener("submit", (event) => {
+  event.preventDefault(); // stop the page from reloading
+
+  const newExpense = {
+    id: Date.now(), // current time in ms = a simple unique id
+    amount: parseFloat(document.getElementById("amount").value),
+    category: categorySelect.value,
+    date: document.getElementById("date").value,
+    note: document.getElementById("note").value.trim()
+  };
+
+  expenses.push(newExpense);
+  saveData();
+  console.log("Added:", newExpense);
+
+  form.reset();
+  document.getElementById("date").value = new Date().toISOString().slice(0, 10);
+});
+
 // ===== START THE APP =====
 loadData();
 console.log("Loaded expenses:", expenses);
