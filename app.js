@@ -53,12 +53,52 @@ form.addEventListener("submit", (event) => {
 
   expenses.push(newExpense);
   saveData();
+  renderExpenses();
   console.log("Added:", newExpense);
 
   form.reset();
   document.getElementById("date").value = new Date().toISOString().slice(0, 10);
 });
 
+
+// ===== EXPENSE LIST =====
+const expenseList = document.getElementById("expense-list");
+
+function renderExpenses() {
+  expenseList.innerHTML = ""; // clear the old rows first
+
+  // newest dates first (copy with [...] so we don't change the original order)
+  const sorted = [...expenses].sort((a, b) => b.date.localeCompare(a.date));
+
+  sorted.forEach(exp => {
+    const row = document.createElement("tr");
+
+    // one cell for each value
+    [exp.date, exp.category, exp.note || "-", "€" + exp.amount.toFixed(2)].forEach(value => {
+      const cell = document.createElement("td");
+      cell.textContent = value;
+      row.appendChild(cell);
+    });
+
+    // delete button
+    const actionCell = document.createElement("td");
+    const deleteBtn = document.createElement("button");
+    deleteBtn.textContent = "Delete";
+    deleteBtn.addEventListener("click", () => deleteExpense(exp.id));
+    actionCell.appendChild(deleteBtn);
+    row.appendChild(actionCell);
+
+    expenseList.appendChild(row);
+  });
+}
+
+function deleteExpense(id) {
+  expenses = expenses.filter(exp => exp.id !== id); // keep everything EXCEPT this id
+  saveData();
+  renderExpenses();
+}
+
 // ===== START THE APP =====
 loadData();
+renderExpenses();
 console.log("Loaded expenses:", expenses);
