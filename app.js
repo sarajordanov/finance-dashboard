@@ -54,6 +54,7 @@ form.addEventListener("submit", (event) => {
   expenses.push(newExpense);
   saveData();
   renderExpenses();
+  renderBudgets();
   console.log("Added:", newExpense);
 
   form.reset();
@@ -96,9 +97,73 @@ function deleteExpense(id) {
   expenses = expenses.filter(exp => exp.id !== id); // keep everything EXCEPT this id
   saveData();
   renderExpenses();
+  renderBudgets();
 }
+
+
+// ===== BUDGETS =====
+const budgetForm = document.getElementById("budget-form");
+const budgetCategory = document.getElementById("budget-category");
+const budgetList = document.getElementById("budget-list");
+
+// fill the budget dropdown with categories
+CATEGORIES.forEach(cat => {
+  const option = document.createElement("option");
+  option.value = cat;
+  option.textContent = cat;
+  budgetCategory.appendChild(option);
+});
+
+// save a budget
+budgetForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const limit = parseFloat(document.getElementById("budget-limit").value);
+  budgets[budgetCategory.value] = limit; // e.g. budgets["Food"] = 250
+  saveData();
+  renderBudgets();
+  budgetForm.reset();
+});
+
+// add up this month's spending in one category
+function spentThisMonth(category) {
+  const thisMonth = new Date().toISOString().slice(0, 7); // "2026-12"
+  return expenses
+    .filter(exp => exp.category === category && exp.date.startsWith(thisMonth))
+    .reduce((sum, exp) => sum + exp.amount, 0);
+}
+
+// draw one bar per budget
+function renderBudgets() {
+  budgetList.innerHTML = "";
+
+  Object.keys(budgets).forEach(category => {
+    const limit = budgets[category];
+    const spent = spentThisMonth(category);
+    const percent = Math.min((spent / limit) * 100, 100); // cap at 100% so the bar doesn't overflow
+
+    const item = document.createElement("div");
+    item.className = "budget-item";
+
+    const label = document.createElement("p");
+    label.textContent = `${category}: €${spent.toFixed(2)} / €${limit.toFixed(2)}`;
+
+    const bar = document.createElement("div");
+    bar.className = "bar";
+    const fill = document.createElement("div");
+    fill.className = "bar-fill";
+    fill.style.width = percent + "%";
+    if (spent > limit) fill.classList.add("over");
+
+    bar.appendChild(fill);
+    item.appendChild(label);
+    item.appendChild(bar);
+    budgetList.appendChild(item);
+  });
+}
+
 
 // ===== START THE APP =====
 loadData();
 renderExpenses();
+renderBudgets();
 console.log("Loaded expenses:", expenses);
